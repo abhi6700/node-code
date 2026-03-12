@@ -1,0 +1,228 @@
+<h1>Node code Sql</h1>
+<!-- Code for sql -->
+<!-- Main index file -->
+<!-- 
+    const express = require('express');
+    const bodyParser = require('body-parser');
+    const path = require('path');
+
+    const app = express();
+
+    const port = 3000;
+
+    app.locals.baseURL = "http://localhost:3000/"
+    // Set up EJS as the templating engine
+    app.set('view engine', 'ejs');
+    app.set('views', path.join(__dirname, 'views'));
+
+    // Middleware to serve static files
+    app.use(express.static(path.join(__dirname, 'public')));
+
+    app.use(bodyParser.urlencoded({ extended: true }));
+    app.use(bodyParser.json());
+
+    // Import routes
+    const indexRouter = require('./routes/index');
+    app.use('/', indexRouter);
+
+    // Start the server
+    app.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
+    });
+-->
+<!-- Database connection file -->
+<!--
+const { Pool } = require('pg');
+
+const pool = new Pool({
+    user: 'postgres',
+    host: 'localhost',
+    database: 'prime_heaven',
+    password: 'root',
+    port: 5432,
+});
+
+module.exports = pool;
+-->
+<!-- routes -->
+<!-- 
+    router.post('/items/store', itemController.store);
+    router.get('/items/records', auth, itemController.records);
+    router.delete('/items/destroy/:id', itemController.destroy);
+    router.put('/items/update/:id', itemController.update);
+    router.get('/items/get_single_itme_row/:id', itemController.getSingleItemRow); 
+-->
+<!---------------------------------- Store data ------------------------------------->
+<!-- Controller function -->
+<!-- 
+    static async store(req, res) {
+        try {
+            await Items.store(req.body);
+            res.status(201).json({
+                status: 1,
+                message: "Record inserted successfully",
+            });
+
+        } catch (error) {
+            res.status(500).json({
+                status: 0,
+                message: "Something went wrong!",
+                error: error.message,
+            });
+        }
+    }
+-->
+<!-- Model function -->
+<!-- 
+    static async store(data) {
+        const query = `
+            INSERT INTO items (system_code, code_barras, item_description, item_family, item_group, closing_stock) 
+            VALUES ($1, $2, $3, $4, $5, $6) 
+            RETURNING *`;
+
+        const values = [
+            data.system_code, 
+            data.code_barras, 
+            data.item_description, 
+            data.item_family, 
+            data.item_group, 
+            data.closing_stock
+        ];
+        const result = await connection.query(query, values);
+        return true;
+    }
+-->
+
+<!-- ------------------------------ Show records --------------------------------------->
+<!-- Controller -->
+<!-- 
+	static async records(req, res){
+		 try {
+            const results = await Items.records();
+
+            res.send({
+                status: 1,
+                data: results,
+            });
+        } catch (error) {
+            res.send({
+                status: 0,
+                message: "Error fetching records",
+                error: error.message,
+            });
+        }
+	}
+-->
+<!-- Model -->
+<!-- 
+    static async records() {
+        const query = 'SELECT * FROM items ORDER BY id ASC';
+        const result = await connection.query(query);
+        return result.rows;
+    }
+-->
+<!---------------------------------- Delete record ------------------------------->
+<!-- controller -->
+<!-- 
+    static async destroy(req, res) {
+	    try {
+			const id = req.params.id;
+			await Items.destroy(id)
+			res.status(200).json({
+				status: 1,
+				message: "Record deleted successfully",
+			});
+		} catch (error) {
+			res.status(500).json({
+				status: 0,
+				message: "Something went wrong!",
+				error: error.message,
+			});
+		}
+	}
+ -->
+<!-- Model -->
+<!-- 
+    static async destroy(id, callback) {
+        const query = 'DELETE FROM items WHERE id = $1 RETURNING *;';
+        const values = [id];
+        await connection.query(query, values);
+        return true; 
+    }
+-->
+<!-- ------------------ Edit Record (get single record) ------------------ -->
+<!-- Controller -->
+<!-- 
+    static async edit(req, res) {
+        try {
+            const id = req.params.id;
+            const result = await Items.edit(id)
+            if (!result) {
+                return res.status(404).json({
+                    status: 0,
+                    message: "No records found!",
+                });
+            }
+            // Render the update page with the fetched record
+            return res.render('pages/items/update', { title: 'Update Item', record: result });
+        } catch (error) {
+            return res.render('pages/404', { title: '404 Not found', error: error.message });
+        }
+    } 
+-->
+<!-- Model -->
+<!-- 
+    static async edit(id, callback) {
+        const query = 'SELECT * FROM items WHERE id = $1;';
+        const values = [id];
+        const result = await connection.query(query, values);
+        return result.rows[0];
+    }
+-->
+<!------------------------------------ update record-------------------------------->
+<!-- Controller -->
+<!--  
+    static async update(req, res) {
+	    try {
+	        const id = req.params.id;
+	        await Items.update(id, req.body)
+			res.status(200).json({
+				status: 1,
+				message: "Record updated successfully",
+			});
+	    } catch (error) {
+	        res.status(500).json({
+	            status: 0,
+	            message: "Something went wrong!",
+	            error: error.message,
+	        });
+	    }
+	}
+-->
+<!-- Model -->
+<!-- 
+    static async update(id, data) {
+        const query = `
+            UPDATE items SET 
+                system_code = $1, 
+                code_barras = $2, 
+                item_description = $3,
+                item_family = $4, 
+                item_group = $5, 
+                closing_stock = $6
+            WHERE id = $7
+            RETURNING *`;
+
+        const values = [
+            data.system_code, 
+            data.code_barras, 
+            data.item_description, 
+            data.item_family, 
+            data.item_group, 
+            data.closing_stock, 
+            id
+        ];
+        await connection.query(query, values);
+        return true;
+    }
+-->
